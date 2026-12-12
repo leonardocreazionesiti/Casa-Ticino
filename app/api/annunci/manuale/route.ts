@@ -22,6 +22,7 @@ export async function POST(richiesta: NextRequest) {
     disponibile_dal: corpo.disponibile_dal ?? null,
     subentro: corpo.subentro ?? "non_indicato",
     tipo: corpo.tipo ?? "appartamento",
+    foto: Array.isArray(corpo.foto) ? corpo.foto.filter((f: unknown) => typeof f === "string") : [],
   });
 
   return NextResponse.json({ ok: true, id });

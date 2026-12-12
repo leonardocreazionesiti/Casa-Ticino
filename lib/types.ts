@@ -41,5 +41,6 @@ export type BozzaAnnuncio = Partial<
     | "subentro"
     | "tipo"
     | "link"
+    | "foto"
   >
 >;

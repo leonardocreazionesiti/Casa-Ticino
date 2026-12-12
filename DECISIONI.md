@@ -11,6 +11,7 @@ Registro delle scelte prese in autonomia durante la costruzione, come richiesto 
 - **Email Homegate/ImmoScout24**: letture via IMAP (ImapFlow) sugli ultimi 14 giorni della casella indicata, parsing con espressioni regolari sul testo semplice del messaggio. Niente scraping dei siti, come richiesto.
 - **OCR screenshot**: tesseract.js lato client (nel browser dell'utente), lingue ita+eng+deu+fra, per restare a costo zero.
 - **Costo zero**: nessuna dipendenza a pagamento. `imapflow`/`mailparser` hanno alcune vulnerabilità note (soprattutto in `nodemailer`, usato solo per l'invio che qui non serve, e in tool di sviluppo come `vitest`/`vite`, non esposti in produzione): da monitorare con `npm audit` nei prossimi aggiornamenti.
+- **Foto degli annunci inseriti a mano**: caricate su Vercel Blob (piano gratuito) tramite `/api/upload` e salvate come URL in `annunci.foto`, come per le altre fonti. Le foto di Flatfox ed email restano invece link diretti alla fonte originale, come richiesto ("foto: solo URL"): per quelle non si scarica né si ri-ospita nulla. Il Blob store va collegato al progetto dal pannello Vercel (stesso passaggio di Neon: vedi LEGGIMI.md), perché anche la creazione di storage è fuori dal permesso del token usato da questa sessione.
 - **Cron**: un'unica chiamata giornaliera (limite piano Hobby) a `/api/cron/aggiorna`, protetta da `CRON_SECRET`. Il pulsante "Aggiorna ora" in `/stato` chiama invece `/api/aggiorna` (protetto dalla sessione, come tutte le pagine).
 
 ## Cose lasciate da fare (vedi anche LEGGIMI.md)

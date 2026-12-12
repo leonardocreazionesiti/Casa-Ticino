@@ -9,12 +9,14 @@ export default function PaginaAggiungi() {
   const [testoIncollato, setTestoIncollato] = useState("");
   const [bozza, setBozza] = useState<BozzaAnnuncio>({});
   const [elaborandoOcr, setElaborandoOcr] = useState(false);
+  const [caricandoFoto, setCaricandoFoto] = useState(false);
+  const [erroreFoto, setErroreFoto] = useState<string | null>(null);
   const [salvato, setSalvato] = useState(false);
   const inputFile = useRef<HTMLInputElement>(null);
 
   function analizzaTesto(testo: string) {
     setTestoIncollato(testo);
-    setBozza(estraiDaTesto(testo));
+    setBozza((b) => ({ ...estraiDaTesto(testo), foto: b.foto }));
   }
 
   async function analizzaImmagine(file: File) {
@@ -28,6 +30,34 @@ export default function PaginaAggiungi() {
     } finally {
       setElaborandoOcr(false);
     }
+  }
+
+  async function caricaFoto(file: File) {
+    const tipiConsentiti = ["image/jpeg", "image/png", "image/webp"];
+    if (!tipiConsentiti.includes(file.type)) {
+      setErroreFoto("Formato immagine non supportato (usa JPEG, PNG o WebP).");
+      return;
+    }
+    setErroreFoto(null);
+    setCaricandoFoto(true);
+    try {
+      const risposta = await fetch(`/api/upload?filename=${encodeURIComponent(file.name)}`, {
+        method: "POST",
+        headers: { "Content-Type": file.type },
+        body: file,
+      });
+      if (!risposta.ok) throw new Error("Caricamento non riuscito");
+      const blob = await risposta.json();
+      setBozza((b) => ({ ...b, foto: [...(b.foto ?? []), blob.url] }));
+    } catch {
+      setErroreFoto("Caricamento della foto non riuscito. Riprova.");
+    } finally {
+      setCaricandoFoto(false);
+    }
+  }
+
+  function rimuoviFoto(url: string) {
+    setBozza((b) => ({ ...b, foto: (b.foto ?? []).filter((f) => f !== url) }));
   }
 
   function imposta<K extends keyof BozzaAnnuncio>(campo: K, valore: BozzaAnnuncio[K]) {
@@ -56,6 +86,7 @@ export default function PaginaAggiungi() {
 
       <textarea className="campo" rows={5} placeholder="Incolla qui il testo dell'annuncio…" value={testoIncollato} onChange={(e) => analizzaTesto(e.target.value)} />
 
+      <label className="etichetta">Screenshot da leggere (opzionale)</label>
       <input
         ref={inputFile}
         type="file"
@@ -64,6 +95,41 @@ export default function PaginaAggiungi() {
         onChange={(e) => e.target.files?.[0] && analizzaImmagine(e.target.files[0])}
       />
       {elaborandoOcr && <p>Lettura immagine in corso…</p>}
+
+      <div className="card">
+        <label className="etichetta">Foto dell&apos;annuncio</label>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          className="campo"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) caricaFoto(file);
+            e.target.value = "";
+          }}
+        />
+        {caricandoFoto && <p>Caricamento foto…</p>}
+        {erroreFoto && <p className="errore">{erroreFoto}</p>}
+        {(bozza.foto?.length ?? 0) > 0 && (
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+            {bozza.foto!.map((url) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <div key={url} style={{ position: "relative" }}>
+                <img src={url} alt="" style={{ width: 80, height: 80, objectFit: "cover", borderRadius: 8 }} />
+                <button
+                  type="button"
+                  onClick={() => rimuoviFoto(url)}
+                  aria-label="Rimuovi foto"
+                  style={{ position: "absolute", top: -6, right: -6, borderRadius: "50%", width: 22, height: 22, border: "1px solid #d9e0e7", background: "white", fontSize: 12, padding: 0 }}
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div className="card">
         <label className="etichetta">Titolo</label>
@@ -120,7 +186,7 @@ export default function PaginaAggiungi() {
         <textarea className="campo" rows={4} value={bozza.descrizione ?? ""} onChange={(e) => imposta("descrizione", e.target.value)} />
       </div>
 
-      <button className="pulsante" style={{ width: "100%" }} onClick={salva}>Salva annuncio</button>
+      <button className="pulsante" style={{ width: "100%" }} onClick={salva} disabled={caricandoFoto}>Salva annuncio</button>
       {salvato && <p style={{ color: "var(--verde)" }}>Annuncio salvato.</p>}
 
       <TabBar />
