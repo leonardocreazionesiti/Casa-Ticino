@@ -2,24 +2,11 @@
 
 L'app è online qui: **https://casa-ticino.vercel.app**
 
-Finché non completi i 2 passaggi qui sotto, l'app è online ma non funziona ancora (manca il database e le password di accesso).
+Il database (Postgres via Neon) e lo spazio per le foto (Blob) sono già collegati al progetto. Finché non completi il passaggio qui sotto, l'app è online ma non ha ancora nome utente e password per entrare.
 
-## 1. Collega il database (Postgres gratuito, 2 minuti)
+L'app crea da sola le tabelle del database al primo avvio (non serve nessun comando di migrazione).
 
-Questo passaggio richiede di accettare delle condizioni, quindi lo fai tu dal pannello:
-
-1. Vai su https://vercel.com/leonardocreazionesiti/casa-ticino/stores
-2. Clicca "Create Database" (o "Connect Store") → scegli **Neon** (Postgres) → piano **Free**.
-3. Collegalo al progetto `casa-ticino`. Vercel imposta da solo la variabile `DATABASE_URL`.
-4. Apri un terminale sul tuo computer, nella cartella del progetto, e lancia:
-   ```
-   vercel link
-   vercel env pull .env.local
-   npm run db:migrate
-   ```
-   Questo crea le tabelle nel database. Va fatto una sola volta.
-
-## 2. Imposta nome utente, password e la casella email degli avvisi
+## Imposta nome utente, password e la casella email degli avvisi
 
 Nella cartella del progetto, in un terminale:
 ```
@@ -46,7 +33,7 @@ Dopo averlo eseguito, rifai il deploy (basta aprire di nuovo Claude Code e chied
 
 ## Cosa resta da fare
 
-- Collegare il database e impostare le password (passaggi 1 e 2 sopra): finché non lo fai, l'app risponde ma le pagine restano vuote/non accessibili.
+- Impostare nome utente, password e la casella email (passaggio sopra): finché non lo fai, non puoi accedere all'app.
 - Il dataset dei comuni/distretti ticinesi (`lib/comuni.ts`) è stato scritto a mano e può contenere qualche imprecisione: se un annuncio non viene classificato nel comune giusto, segnalalo e si corregge facilmente in quel file.
 - I parametri esatti dell'API pubblica di Flatfox (`lib/flatfox.ts`) sono stati impostati secondo la documentazione nota; se dopo i primi aggiornamenti risultano pochi o nessun annuncio, va controllata la risposta reale dell'API e aggiustato il codice.
 - Una volta che le ricerche email di Homegate/ImmoScout24 sono attive, conviene controllare i primi avvisi nella pagina "Fonti" per verificare che i dati vengano letti correttamente.
