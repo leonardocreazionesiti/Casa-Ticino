@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import TabBar from "@/components/TabBar";
 import { estraiDaTesto } from "@/lib/estrazione-testo";
 import { DISTRETTI, comuniPerDistretto } from "@/lib/comuni";
+import { urlFoto } from "@/lib/foto";
 import type { BozzaAnnuncio } from "@/lib/types";
 
 export default function PaginaAggiungi() {
@@ -116,7 +117,7 @@ export default function PaginaAggiungi() {
             {bozza.foto!.map((url) => (
               // eslint-disable-next-line @next/next/no-img-element
               <div key={url} style={{ position: "relative" }}>
-                <img src={url} alt="" style={{ width: 80, height: 80, objectFit: "cover", borderRadius: 8 }} />
+                <img src={urlFoto(url)} alt="" style={{ width: 80, height: 80, objectFit: "cover", borderRadius: 8 }} />
                 <button
                   type="button"
                   onClick={() => rimuoviFoto(url)}

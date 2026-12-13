@@ -15,6 +15,7 @@
     "react-dom": "19.0.0",
     "pg": "8.13.1",
     "@vercel/blob": "2.9.0",
+    "@vercel/oidc": "3.8.10",
     "imapflow": "1.0.173",
     "mailparser": "3.7.2",
     "tesseract.js": "5.1.1"

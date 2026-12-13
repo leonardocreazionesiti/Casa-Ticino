@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Annuncio } from "@/lib/types";
+import { urlFoto } from "@/lib/foto";
 
 export default function CardAnnuncio({
   annuncio,
@@ -43,7 +44,7 @@ export default function CardAnnuncio({
       </button>
       {foto && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={foto} alt="" style={{ width: "100%", height: 160, objectFit: "cover", borderRadius: 10, marginBottom: 8 }} />
+        <img src={urlFoto(foto)} alt="" style={{ width: "100%", height: 160, objectFit: "cover", borderRadius: 10, marginBottom: 8 }} />
       )}
       <div style={{ fontWeight: 700, fontSize: 16 }}>
         {annuncio.via ? `${annuncio.via}, ` : ""}{annuncio.comune ?? "Comune non indicato"}
