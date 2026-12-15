@@ -25,7 +25,7 @@ export const FILTRI_INIZIALI: Filtri = {
   subentro: "",
   fonte: "",
   soloNuovi: false,
-  ordina: "data",
+  ordina: "migliori",
 };
 
 export default function FiltriBar({ filtri, onCambia }: { filtri: Filtri; onCambia: (f: Filtri) => void }) {
@@ -42,6 +42,7 @@ export default function FiltriBar({ filtri, onCambia }: { filtri: Filtri; onCamb
           Zone {filtri.comuni.length > 0 ? `(${filtri.comuni.length})` : ""}
         </button>
         <select className="campo" style={{ width: "auto" }} value={filtri.ordina} onChange={(e) => imposta("ordina", e.target.value)}>
+          <option value="migliori">Migliori recenti</option>
           <option value="data">Più recenti</option>
           <option value="prezzo">Prezzo crescente</option>
           <option value="mq">m² decrescenti</option>
