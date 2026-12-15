@@ -1,11 +1,12 @@
 export default function Logo({ dimensione = 28 }: { dimensione?: number }) {
   return (
     <svg width={dimensione} height={dimensione} viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="14" fill="#1c4b82" />
-      <path d="M8 40 L26 24 L34 31 L46 18 L58 40 Z" fill="#2f6bb3" />
-      <path d="M12 47 L32 29 L52 47 L47 47 L32 34 L17 47 Z" fill="#ffffff" />
-      <path d="M17 47 L32 34 L47 47 L47 54 L17 54 Z" fill="#ffffff" />
-      <rect x="28" y="42" width="8" height="12" fill="#1c4b82" />
+      {/* Casa stilizzata */}
+      <path d="M32 8 L58 30 V56 H6 V30 Z" fill="#D52B1E" />
+      <path d="M32 8 L58 30 L52 30 L32 14 L12 30 L6 30 Z" fill="#9c1f15" />
+      {/* Croce svizzera incorporata nella casa */}
+      <rect x="26" y="34" width="12" height="20" fill="#ffffff" />
+      <rect x="18" y="41" width="28" height="7" fill="#ffffff" />
     </svg>
   );
 }
