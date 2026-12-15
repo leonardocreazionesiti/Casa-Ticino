@@ -51,10 +51,9 @@ function ModuloLogin() {
 export default function PaginaLogin() {
   return (
     <div className="contenitore" style={{ paddingTop: 60 }}>
-      <div style={{ display: "flex", justifyContent: "center", marginBottom: 8 }}>
-        <Logo dimensione={56} />
+      <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
+        <Logo altezza={64} />
       </div>
-      <h1 style={{ textAlign: "center" }}>Casa Ticino</h1>
       <Suspense fallback={null}>
         <ModuloLogin />
       </Suspense>

@@ -62,8 +62,7 @@ export default function PaginaAnnunci() {
     <div className="contenitore" style={{ paddingBottom: 70 }}>
       <div className="intestazione">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Logo />
-          <h1 style={{ fontSize: 20, margin: 0 }}>Casa Ticino</h1>
+          <Logo altezza={32} />
         </div>
         <form action="/api/logout" method="post" onSubmit={async (e) => { e.preventDefault(); await fetch("/api/logout", { method: "POST" }); location.href = "/login"; }}>
           <button className="pulsante secondario" style={{ padding: "6px 10px", fontSize: 13 }}>Esci</button>
