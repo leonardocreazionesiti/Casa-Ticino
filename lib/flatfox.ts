@@ -6,6 +6,9 @@ const BASE_URL = "https://flatfox.ch/api/v1/public-listing/";
 // Limite prudente per restare dentro i tempi delle funzioni serverless Hobby.
 const PAGINE_PER_CHIAMATA = 3;
 const RISULTATI_PER_PAGINA = 50;
+// Gli 8 distretti ticinesi, nel nome esatto richiesto dal filtro "district"
+// dell'API Flatfox (verificato su /api/v1/seo-manifest/).
+const DISTRETTI_TICINO = "Bellinzona,Blenio,Leventina,Locarno,Lugano,Mendrisio,Riviera,Vallemaggia";
 
 function trovaComune(testoLocalita: string | null | undefined): { npa: string | null; comune: string | null; distretto: string | null } {
   if (!testoLocalita) return { npa: null, comune: null, distretto: null };
@@ -19,22 +22,26 @@ function trovaComune(testoLocalita: string | null | undefined): { npa: string | 
   return { npa: null, comune: null, distretto: null };
 }
 
-type RisultatoFlatfox = {
-  id: number | string;
+type ImmagineFlatfox = {
   url?: string;
-  title?: string;
+};
+
+type RisultatoFlatfox = {
+  pk: number | string;
+  url?: string; // percorso relativo, es. "/en/flat/.../123/"
+  public_title?: string;
   description?: string;
-  object_type?: string;
-  net_rent?: number;
-  extra_costs?: number;
-  gross_rent?: number;
-  number_of_rooms?: number;
+  object_category?: string; // "APARTMENT" | "HOUSE" | ...
+  rent_net?: number;
+  rent_charges?: number;
+  rent_gross?: number;
+  number_of_rooms?: string | number;
   surface_living?: number;
   street?: string;
-  zip_code?: string;
+  zipcode?: number | string;
   city?: string;
-  available_from?: string;
-  images?: { image?: string }[];
+  moving_date?: string;
+  images?: ImmagineFlatfox[];
 };
 
 /**
@@ -50,9 +57,11 @@ export async function importaFlatfox(): Promise<{ importati: number; pagineResta
   try {
     for (let i = 0; i < PAGINE_PER_CHIAMATA; i++) {
       const url = new URL(BASE_URL);
-      url.searchParams.set("region", "ticino");
-      url.searchParams.set("object_category", "APARTMENT_HOUSE");
+      url.searchParams.set("district", DISTRETTI_TICINO);
+      url.searchParams.set("object_category", "APARTMENT,HOUSE");
       url.searchParams.set("offer_type", "RENT");
+      url.searchParams.set("status", "act");
+      url.searchParams.set("expand", "images");
       url.searchParams.set("limit", String(RISULTATI_PER_PAGINA));
       url.searchParams.set("offset", String(offset));
 
@@ -64,30 +73,33 @@ export async function importaFlatfox(): Promise<{ importati: number; pagineResta
       const risultati = dati.results ?? [];
 
       for (const r of risultati) {
-        const tipoOggetto = (r.object_type ?? "").toUpperCase();
-        if (tipoOggetto && !tipoOggetto.includes("APARTMENT") && !tipoOggetto.includes("HOUSE")) continue;
+        const categoria = (r.object_category ?? "").toUpperCase();
 
-        const localita = trovaComune(r.city ?? null);
+        const localita = trovaComune(r.city ?? String(r.zipcode ?? ""));
         if (!localita.comune) continue; // fuori Ticino o non riconosciuto
+
+        const netto = r.rent_net ?? null;
+        const spese = r.rent_charges ?? null;
+        const totale = r.rent_gross ?? (netto != null && spese != null ? netto + spese : netto);
 
         await upsertAnnuncio({
           fonte: "flatfox",
-          id_esterno: String(r.id),
-          link: r.url ?? null,
-          titolo: r.title ?? null,
+          id_esterno: String(r.pk),
+          link: r.url ? `https://flatfox.ch${r.url}` : null,
+          titolo: r.public_title ?? null,
           descrizione: r.description ?? null,
-          affitto_netto: r.net_rent ?? null,
-          spese: r.extra_costs ?? null,
-          totale: r.gross_rent ?? (r.net_rent && r.extra_costs ? r.net_rent + r.extra_costs : r.net_rent ?? null),
-          locali: r.number_of_rooms ?? null,
+          affitto_netto: netto,
+          spese: spese,
+          totale: totale,
+          locali: r.number_of_rooms != null ? Number(r.number_of_rooms) : null,
           mq: r.surface_living ?? null,
           via: r.street ?? null,
           npa: localita.npa,
           comune: localita.comune,
           distretto: localita.distretto,
-          disponibile_dal: r.available_from ?? null,
-          tipo: tipoOggetto.includes("HOUSE") ? "casa" : "appartamento",
-          foto: (r.images ?? []).map((im) => im.image).filter((x): x is string => !!x),
+          disponibile_dal: r.moving_date ?? null,
+          tipo: categoria === "HOUSE" ? "casa" : "appartamento",
+          foto: (r.images ?? []).map((im) => im.url).filter((x): x is string => !!x),
         });
         importati++;
       }
