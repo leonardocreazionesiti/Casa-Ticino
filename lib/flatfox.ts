@@ -112,7 +112,7 @@ export async function importaFlatfox(): Promise<{ importati: number; pagineResta
       }
     }
 
-    await query(`UPDATE stato_fonti SET punto_ripresa = $2 WHERE fonte = 'flatfox'`, ["flatfox", String(offset)]);
+    await query(`UPDATE stato_fonti SET punto_ripresa = $1 WHERE fonte = 'flatfox'`, [String(offset)]);
     await segnaStatoFonte("flatfox", "ok");
     if (!pagineRestanti) await disattivaNonVisti("flatfox");
     return { importati, pagineRestanti };
