@@ -20,7 +20,7 @@ export default function CardAnnuncio({
     setAttesa(false);
   }
 
-  const foto = annuncio.foto?.[0];
+  const foto = annuncio.foto ?? [];
 
   return (
     <div className="card" style={{ position: "relative" }}>
@@ -42,9 +42,13 @@ export default function CardAnnuncio({
       >
         {preferito ? "❤️" : "🤍"}
       </button>
-      {foto && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={urlFoto(foto)} alt="" style={{ width: "100%", height: 160, objectFit: "cover", borderRadius: 10, marginBottom: 8 }} />
+      {foto.length > 0 && (
+        <div className="galleria-foto-scorrevole">
+          {foto.map((f, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={i} src={urlFoto(f)} alt="" style={{ height: 160, borderRadius: 10, objectFit: "cover" }} />
+          ))}
+        </div>
       )}
       <div style={{ fontWeight: 700, fontSize: 16 }}>
         {annuncio.via ? `${annuncio.via}, ` : ""}{annuncio.comune ?? "Comune non indicato"}

@@ -23,6 +23,9 @@ export async function GET(richiesta: NextRequest) {
   if (testo) aggiungi(`(comune ILIKE ? OR distretto ILIKE ? OR via ILIKE ?)`, `%${testo}%`);
   // nota: il placeholder sopra viene riusato 3 volte per lo stesso valore, ok con pg ($N ripetuto)
 
+  const prezzoMin = p.get("prezzoMin");
+  if (prezzoMin) aggiungi(`totale >= ?`, Number(prezzoMin));
+
   const prezzoMax = p.get("prezzoMax");
   if (prezzoMax) aggiungi(`totale <= ?`, Number(prezzoMax));
 

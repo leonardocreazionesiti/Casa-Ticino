@@ -8,6 +8,7 @@ const SUGGERIMENTI_RICERCA = [...new Set([...DISTRETTI, ...COMUNI.map((c) => c.n
 export type Filtri = {
   comuni: string[];
   q: string;
+  prezzoMin: string;
   prezzoMax: string;
   localiMin: string;
   mqMin: string;
@@ -21,6 +22,7 @@ export type Filtri = {
 export const FILTRI_INIZIALI: Filtri = {
   comuni: [],
   q: "",
+  prezzoMin: "",
   prezzoMax: "",
   localiMin: "",
   mqMin: "",
@@ -30,6 +32,48 @@ export const FILTRI_INIZIALI: Filtri = {
   soloNuovi: false,
   ordina: "migliori",
 };
+
+const SCELTE_LOCALI = ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5"];
+const SCELTE_MQ = ["40", "60", "80", "100", "120", "150", "200"];
+const SCELTE_PREZZO_MAX = ["1000", "1500", "2000", "2500", "3000", "4000", "5000"];
+
+function RigaChip({
+  etichetta,
+  mostraPiu,
+  valori,
+  valoreAttivo,
+  onScegli,
+}: {
+  etichetta: string;
+  mostraPiu?: boolean;
+  valori: string[];
+  valoreAttivo: string;
+  onScegli: (v: string) => void;
+}) {
+  return (
+    <div>
+      <span className="etichetta">{etichetta}</span>
+      <div className="filtro-chip-riga">
+        <button
+          className={valoreAttivo === "" ? "filtro-chip attivo" : "filtro-chip"}
+          onClick={() => onScegli("")}
+        >
+          Tutti
+        </button>
+        {valori.map((v) => (
+          <button
+            key={v}
+            className={valoreAttivo === v ? "filtro-chip attivo" : "filtro-chip"}
+            onClick={() => onScegli(valoreAttivo === v ? "" : v)}
+          >
+            {v}
+            {mostraPiu ? "+" : ""}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function FiltriBar({ filtri, onCambia }: { filtri: Filtri; onCambia: (f: Filtri) => void }) {
   const [zoneAperte, setZoneAperte] = useState(false);
@@ -75,12 +119,17 @@ export default function FiltriBar({ filtri, onCambia }: { filtri: Filtri; onCamb
         ))}
       </datalist>
 
+      <RigaChip etichetta="Locali (minimo)" mostraPiu valori={SCELTE_LOCALI} valoreAttivo={filtri.localiMin} onScegli={(v) => imposta("localiMin", v)} />
+      <RigaChip etichetta="m² (minimo)" mostraPiu valori={SCELTE_MQ} valoreAttivo={filtri.mqMin} onScegli={(v) => imposta("mqMin", v)} />
+
+      <span className="etichetta">Prezzo (CHF/mese)</span>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-        <input className="campo" placeholder="Prezzo max CHF" type="number" value={filtri.prezzoMax} onChange={(e) => imposta("prezzoMax", e.target.value)} />
-        <input className="campo" placeholder="Locali min" type="number" step="0.5" value={filtri.localiMin} onChange={(e) => imposta("localiMin", e.target.value)} />
-        <input className="campo" placeholder="m² min" type="number" value={filtri.mqMin} onChange={(e) => imposta("mqMin", e.target.value)} />
-        <input className="campo" placeholder="Disponibile dal" type="date" value={filtri.disponibileDa} onChange={(e) => imposta("disponibileDa", e.target.value)} />
+        <input className="campo" placeholder="Minimo" type="number" value={filtri.prezzoMin} onChange={(e) => imposta("prezzoMin", e.target.value)} />
+        <input className="campo" placeholder="Massimo" type="number" value={filtri.prezzoMax} onChange={(e) => imposta("prezzoMax", e.target.value)} />
       </div>
+      <RigaChip etichetta="Prezzo massimo rapido" valori={SCELTE_PREZZO_MAX} valoreAttivo={filtri.prezzoMax} onScegli={(v) => imposta("prezzoMax", v)} />
+
+      <input className="campo" placeholder="Disponibile dal" type="date" value={filtri.disponibileDa} onChange={(e) => imposta("disponibileDa", e.target.value)} />
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
         <select className="campo" value={filtri.subentro} onChange={(e) => imposta("subentro", e.target.value)}>

@@ -103,6 +103,40 @@ input, select, textarea {
 }
 .riga-comune:last-child { border-bottom: none; }
 .riga-comune.selezionato { background: #eaf1fa; color: var(--blu); font-weight: 600; }
+.galleria-foto-scorrevole {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin-bottom: 8px;
+  scroll-snap-type: x mandatory;
+}
+.galleria-foto-scorrevole img {
+  flex: 0 0 auto;
+  width: 85%;
+  scroll-snap-align: start;
+}
+.galleria-foto-scorrevole img:only-child { width: 100%; }
+
+.filtro-chip-riga {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 10px;
+  padding-bottom: 2px;
+}
+.filtro-chip {
+  flex: 0 0 auto;
+  background: white;
+  color: var(--blu);
+  border: 1px solid var(--bordo);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.filtro-chip.attivo { background: var(--blu); color: white; border-color: var(--blu); }
+
 .lettera-separatore {
   position: sticky;
   top: 0;

@@ -16,6 +16,7 @@ export default function PaginaAnnunci() {
     const p = new URLSearchParams();
     filtri.comuni.forEach((c) => p.append("comune", c));
     if (filtri.q) p.set("q", filtri.q);
+    if (filtri.prezzoMin) p.set("prezzoMin", filtri.prezzoMin);
     if (filtri.prezzoMax) p.set("prezzoMax", filtri.prezzoMax);
     if (filtri.localiMin) p.set("localiMin", filtri.localiMin);
     if (filtri.mqMin) p.set("mqMin", filtri.mqMin);
