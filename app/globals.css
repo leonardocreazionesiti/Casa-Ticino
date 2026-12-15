@@ -81,6 +81,39 @@ input, select, textarea {
   gap: 8px;
 }
 
+.lista-comuni-scorrevole {
+  max-height: 360px;
+  overflow-y: auto;
+  border: 1px solid var(--bordo);
+  border-radius: 12px;
+  background: white;
+  margin-bottom: 10px;
+}
+.riga-comune {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 13px 14px;
+  font-size: 16px;
+  border-bottom: 1px solid var(--sfondo);
+}
+.riga-comune:last-child { border-bottom: none; }
+.riga-comune.selezionato { background: #eaf1fa; color: var(--blu); font-weight: 600; }
+.lettera-separatore {
+  position: sticky;
+  top: 0;
+  background: var(--sfondo);
+  color: #777;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 14px;
+  letter-spacing: 0.5px;
+}
+
 .riquadro-distretto {
   background: white;
   border: 1px solid var(--bordo);

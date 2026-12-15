@@ -28,3 +28,5 @@ Registro delle scelte prese in autonomia durante la costruzione, come richiesto 
 - Verificare i parametri reali dell'API pubblica Flatfox (nomi campi, paginazione) contro una risposta vera, e aggiustare `lib/flatfox.ts` di conseguenza se necessario.
 - Creare gli avvisi email su Homegate/ImmoScout24 verso la casella Gmail dedicata (vedi LEGGIMI.md).
 - Collegare il database Postgres (Neon) al progetto Vercel dal pannello (richiede accettazione di condizioni del Marketplace: non automatizzabile da qui).
+
+- **Lista comuni ordinata A-Z a scorrimento**: dentro un distretto, i comuni erano mostrati in una griglia a due colonne nell'ordine del dataset (non alfabetico). Su richiesta dell'utente (con anteprima approvata prima di procedere), ora sono una lista verticale a scorrimento, ordinata alfabeticamente, con una piccola etichetta per lettera iniziale (stile rubrica telefono). Ricerca e "Tutto il distretto" restano invariati; i riquadri dei distretti (primo passo) erano già in ordine alfabetico.

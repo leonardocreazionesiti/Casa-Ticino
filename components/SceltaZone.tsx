@@ -28,11 +28,13 @@ export default function SceltaZone({
     );
   }
 
-  const comuni = comuniPerDistretto(distrettoAperto).filter((c) =>
-    c.nome.toLowerCase().includes(ricerca.toLowerCase())
-  );
+  const comuni = comuniPerDistretto(distrettoAperto)
+    .filter((c) => c.nome.toLowerCase().includes(ricerca.toLowerCase()))
+    .sort((a, b) => a.nome.localeCompare(b.nome, "it"));
   const tutti = comuniPerDistretto(distrettoAperto).map((c) => c.nome);
   const tuttoIlDistrettoScelto = tutti.every((n) => comuniScelti.includes(n));
+
+  let letteraPrecedente = "";
 
   function toggleComune(nome: string) {
     if (comuniScelti.includes(nome)) onCambia(comuniScelti.filter((c) => c !== nome));
@@ -60,16 +62,25 @@ export default function SceltaZone({
           onChange={(e) => setRicerca(e.target.value)}
         />
       )}
-      <div className="griglia-comuni">
-        {comuni.map((c) => (
-          <button
-            key={c.nome}
-            className={comuniScelti.includes(c.nome) ? "pulsante" : "pulsante secondario"}
-            onClick={() => toggleComune(c.nome)}
-          >
-            {c.nome}
-          </button>
-        ))}
+      <div className="lista-comuni-scorrevole">
+        {comuni.map((c) => {
+          const lettera = c.nome.charAt(0).toUpperCase();
+          const mostraLettera = lettera !== letteraPrecedente;
+          letteraPrecedente = lettera;
+          const selezionato = comuniScelti.includes(c.nome);
+          return (
+            <div key={c.nome}>
+              {mostraLettera && <div className="lettera-separatore">{lettera}</div>}
+              <button
+                className={selezionato ? "riga-comune selezionato" : "riga-comune"}
+                onClick={() => toggleComune(c.nome)}
+              >
+                {c.nome}
+                {selezionato && <span style={{ color: "var(--blu)", fontWeight: 700 }}>✓</span>}
+              </button>
+            </div>
+          );
+        })}
       </div>
       <button className="pulsante" style={{ width: "100%", marginTop: 12 }} onClick={() => setDistrettoAperto(null)}>
         Conferma
