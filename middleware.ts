@@ -4,10 +4,15 @@ import { NOME_COOKIE, verificaCookieSessione, nomiUtentiValidi } from "./lib/ses
 const PERCORSI_PUBBLICI = ["/login", "/api/login"];
 const PREFISSI_CRON = ["/api/cron"];
 
+// Accesso libero temporaneo, richiesto esplicitamente dall'utente in attesa
+// che imposti nome utente e password con scripts/imposta-segreti.mjs.
+// Da rimettere a false appena fatto (vedi DECISIONI.md).
+const LOGIN_DISATTIVATO = true;
+
 export async function middleware(richiesta: NextRequest) {
   const percorso = richiesta.nextUrl.pathname;
 
-  if (PREFISSI_CRON.some((p) => percorso.startsWith(p))) {
+  if (LOGIN_DISATTIVATO || PREFISSI_CRON.some((p) => percorso.startsWith(p))) {
     return NextResponse.next();
   }
 
