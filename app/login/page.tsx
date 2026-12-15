@@ -1,6 +1,7 @@
 "use client";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Logo from "@/components/Logo";
 
 function ModuloLogin() {
   const router = useRouter();
@@ -50,6 +51,9 @@ function ModuloLogin() {
 export default function PaginaLogin() {
   return (
     <div className="contenitore" style={{ paddingTop: 60 }}>
+      <div style={{ display: "flex", justifyContent: "center", marginBottom: 8 }}>
+        <Logo dimensione={56} />
+      </div>
       <h1 style={{ textAlign: "center" }}>Casa Ticino</h1>
       <Suspense fallback={null}>
         <ModuloLogin />

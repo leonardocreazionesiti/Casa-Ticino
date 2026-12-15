@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
 import SceltaZone from "./SceltaZone";
+import { COMUNI, DISTRETTI } from "@/lib/comuni";
+
+const SUGGERIMENTI_RICERCA = [...new Set([...DISTRETTI, ...COMUNI.map((c) => c.nome)])];
 
 export type Filtri = {
   comuni: string[];
@@ -59,7 +62,18 @@ export default function FiltriBar({ filtri, onCambia }: { filtri: Filtri; onCamb
         </div>
       )}
 
-      <input className="campo" placeholder="Cerca comune, distretto, via…" value={filtri.q} onChange={(e) => imposta("q", e.target.value)} />
+      <input
+        className="campo"
+        placeholder="Cerca comune, distretto, via…"
+        value={filtri.q}
+        onChange={(e) => imposta("q", e.target.value)}
+        list="suggerimenti-ricerca"
+      />
+      <datalist id="suggerimenti-ricerca">
+        {SUGGERIMENTI_RICERCA.map((nome) => (
+          <option key={nome} value={nome} />
+        ))}
+      </datalist>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
         <input className="campo" placeholder="Prezzo max CHF" type="number" value={filtri.prezzoMax} onChange={(e) => imposta("prezzoMax", e.target.value)} />

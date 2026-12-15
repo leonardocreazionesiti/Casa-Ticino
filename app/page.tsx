@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import CardAnnuncio from "@/components/CardAnnuncio";
 import FiltriBar, { FILTRI_INIZIALI, type Filtri } from "@/components/FiltriBar";
 import TabBar from "@/components/TabBar";
+import Logo from "@/components/Logo";
 import type { Annuncio } from "@/lib/types";
 
 export default function PaginaAnnunci() {
@@ -60,7 +61,10 @@ export default function PaginaAnnunci() {
   return (
     <div className="contenitore" style={{ paddingBottom: 70 }}>
       <div className="intestazione">
-        <h1 style={{ fontSize: 20, margin: 0 }}>Casa Ticino</h1>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <Logo />
+          <h1 style={{ fontSize: 20, margin: 0 }}>Casa Ticino</h1>
+        </div>
         <form action="/api/logout" method="post" onSubmit={async (e) => { e.preventDefault(); await fetch("/api/logout", { method: "POST" }); location.href = "/login"; }}>
           <button className="pulsante secondario" style={{ padding: "6px 10px", fontSize: 13 }}>Esci</button>
         </form>
