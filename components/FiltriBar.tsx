@@ -35,7 +35,71 @@ export const FILTRI_INIZIALI: Filtri = {
 
 const SCELTE_LOCALI = ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5"];
 const SCELTE_MQ = ["40", "60", "80", "100", "120", "150", "200"];
-const SCELTE_PREZZO_MAX = ["1000", "1500", "2000", "2500", "3000", "4000", "5000"];
+
+const PREZZO_SCALA_MIN = 0;
+const PREZZO_SCALA_MAX = 15000;
+const PREZZO_PASSO = 50;
+
+function formattaPrezzo(v: number) {
+  return v >= PREZZO_SCALA_MAX ? `${v.toLocaleString("it-CH")}+` : v.toLocaleString("it-CH");
+}
+
+function CursorePrezzo({
+  min,
+  max,
+  onCambia,
+}: {
+  min: string;
+  max: string;
+  onCambia: (min: string, max: string) => void;
+}) {
+  const valMin = min ? Number(min) : PREZZO_SCALA_MIN;
+  const valMax = max ? Number(max) : PREZZO_SCALA_MAX;
+
+  function cambiaMin(v: number) {
+    const nuovoMin = Math.min(v, valMax);
+    onCambia(nuovoMin <= PREZZO_SCALA_MIN ? "" : String(nuovoMin), max);
+  }
+  function cambiaMax(v: number) {
+    const nuovoMax = Math.max(v, valMin);
+    onCambia(min, nuovoMax >= PREZZO_SCALA_MAX ? "" : String(nuovoMax));
+  }
+
+  return (
+    <div style={{ marginBottom: 10 }}>
+      <span className="etichetta">Prezzo (CHF/mese)</span>
+      <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 600, color: "var(--blu)", marginBottom: 6 }}>
+        <span>CHF {formattaPrezzo(valMin)}</span>
+        <span>CHF {formattaPrezzo(valMax)}</span>
+      </div>
+      <div className="cursore-prezzo">
+        <div
+          className="cursore-prezzo-traccia-attiva"
+          style={{
+            left: `${(valMin / PREZZO_SCALA_MAX) * 100}%`,
+            right: `${100 - (valMax / PREZZO_SCALA_MAX) * 100}%`,
+          }}
+        />
+        <input
+          type="range"
+          min={PREZZO_SCALA_MIN}
+          max={PREZZO_SCALA_MAX}
+          step={PREZZO_PASSO}
+          value={valMin}
+          onChange={(e) => cambiaMin(Number(e.target.value))}
+        />
+        <input
+          type="range"
+          min={PREZZO_SCALA_MIN}
+          max={PREZZO_SCALA_MAX}
+          step={PREZZO_PASSO}
+          value={valMax}
+          onChange={(e) => cambiaMax(Number(e.target.value))}
+        />
+      </div>
+    </div>
+  );
+}
 
 function RigaChip({
   etichetta,
@@ -93,6 +157,8 @@ export default function FiltriBar({ filtri, onCambia }: { filtri: Filtri; onCamb
           <option value="data">Più recenti</option>
           <option value="prezzo">Prezzo crescente</option>
           <option value="mq">m² decrescenti</option>
+          <option value="mq_asc">m² crescenti</option>
+          <option value="locali_asc">Locali crescenti</option>
         </select>
         <label style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 14 }}>
           <input type="checkbox" checked={filtri.soloNuovi} onChange={(e) => imposta("soloNuovi", e.target.checked)} />
@@ -119,15 +185,22 @@ export default function FiltriBar({ filtri, onCambia }: { filtri: Filtri; onCamb
         ))}
       </datalist>
 
-      <RigaChip etichetta="Locali (minimo)" mostraPiu valori={SCELTE_LOCALI} valoreAttivo={filtri.localiMin} onScegli={(v) => imposta("localiMin", v)} />
-      <RigaChip etichetta="m² (minimo)" mostraPiu valori={SCELTE_MQ} valoreAttivo={filtri.mqMin} onScegli={(v) => imposta("mqMin", v)} />
+      <RigaChip
+        etichetta="Locali (minimo)"
+        mostraPiu
+        valori={SCELTE_LOCALI}
+        valoreAttivo={filtri.localiMin}
+        onScegli={(v) => onCambia({ ...filtri, localiMin: v, ordina: v ? "locali_asc" : filtri.ordina })}
+      />
+      <RigaChip
+        etichetta="m² (minimo)"
+        mostraPiu
+        valori={SCELTE_MQ}
+        valoreAttivo={filtri.mqMin}
+        onScegli={(v) => onCambia({ ...filtri, mqMin: v, ordina: v ? "mq_asc" : filtri.ordina })}
+      />
 
-      <span className="etichetta">Prezzo (CHF/mese)</span>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-        <input className="campo" placeholder="Minimo" type="number" value={filtri.prezzoMin} onChange={(e) => imposta("prezzoMin", e.target.value)} />
-        <input className="campo" placeholder="Massimo" type="number" value={filtri.prezzoMax} onChange={(e) => imposta("prezzoMax", e.target.value)} />
-      </div>
-      <RigaChip etichetta="Prezzo massimo rapido" valori={SCELTE_PREZZO_MAX} valoreAttivo={filtri.prezzoMax} onScegli={(v) => imposta("prezzoMax", v)} />
+      <CursorePrezzo min={filtri.prezzoMin} max={filtri.prezzoMax} onCambia={(min, max) => onCambia({ ...filtri, prezzoMin: min, prezzoMax: max })} />
 
       <input className="campo" placeholder="Disponibile dal" type="date" value={filtri.disponibileDa} onChange={(e) => imposta("disponibileDa", e.target.value)} />
 

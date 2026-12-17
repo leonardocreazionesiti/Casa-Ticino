@@ -51,6 +51,8 @@ export async function GET(richiesta: NextRequest) {
     data: "prima_volta_visto DESC",
     prezzo: "totale ASC",
     mq: "mq DESC",
+    mq_asc: "mq ASC NULLS LAST",
+    locali_asc: "locali ASC NULLS LAST",
   };
   const ordina = ordinamentiValidi[p.get("ordina") ?? "migliori"] ?? ordinamentiValidi.migliori;
 

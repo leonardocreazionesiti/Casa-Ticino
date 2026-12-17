@@ -117,6 +117,61 @@ input, select, textarea {
 }
 .galleria-foto-scorrevole img:only-child { width: 100%; }
 
+.cursore-prezzo {
+  position: relative;
+  height: 32px;
+  margin-bottom: 10px;
+}
+.cursore-prezzo-traccia-attiva {
+  position: absolute;
+  top: 14px;
+  height: 4px;
+  background: var(--blu);
+  border-radius: 2px;
+}
+.cursore-prezzo input[type="range"] {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.cursore-prezzo input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--bordo);
+  border-radius: 2px;
+}
+.cursore-prezzo input[type="range"]::-moz-range-track {
+  height: 4px;
+  background: var(--bordo);
+  border-radius: 2px;
+}
+.cursore-prezzo input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--blu);
+  border: 3px solid white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  margin-top: -9px;
+}
+.cursore-prezzo input[type="range"]::-moz-range-thumb {
+  pointer-events: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--blu);
+  border: 3px solid white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
 .filtro-chip-riga {
   display: flex;
   gap: 8px;
